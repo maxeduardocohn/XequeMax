@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>XequeMax</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+  <style>
+    #board { width: 400px; margin: 20px auto; }
+    #bestmove { text-align: center; margin-top: 10px; font-size: 18px; }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center;">♟️ XequeMax - Seu treinador de xadrez</h2>
+  <div id="board"></div>
+  <div id="bestmove">Melhor lance: aguardando...</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chess.js@0.13.4/dist/chess.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/stockfish@16.1.0-npm/stockfish.js"></script>
+
+  <script>
+    var board = Chessboard('board', {
+      draggable: true,
+      position: 'start',
+      pieceTheme: 'https://cdn.jsdelivr.net/npm/chessboardjs@1.0.0/img/chesspieces/wikipedia/{piece}.png',
+      onDrop: onDrop
+    });
+
+    var game = new Chess();
+    var stockfish = STOCKFISH();
+
+    stockfish.onmessage = function(event) {
+      if (typeof event === "string" && event.includes("bestmove")) {
+        var move = event.split("bestmove ")[1].split(" ")[0];
+        document.getElementById('bestmove').innerText = "Melhor lance: " + move;
+      }
+    };
+
+    function onDrop(source, target) {
+      var move = game.move({ from: source, to: target, promotion: 'q' });
+      if (move === null) return 'snapback';
+      stockfish.postMessage("position fen " + game.fen());
+      stockfish.postMessage("go depth 12");
+    }
+  </script>
+</body>
+</html>
